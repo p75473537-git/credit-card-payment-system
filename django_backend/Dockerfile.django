@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    gcc \
+    default-libmysqlclient-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    django==5.0.2 \
+    djangorestframework==3.14.0 \
+    djangorestframework-simplejwt==5.3.1 \
+    django-cors-headers==4.3.1 \
+    mysqlclient==2.2.1 \
+    requests==2.31.0
+
+COPY backend-django/complete_backend.py /app/
+
+EXPOSE 8000
+
+CMD ["python", "complete_backend.py", "runserver", "0.0.0.0:8000"]

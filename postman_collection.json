@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "Credit Card Payment System API",
+    "description": "Complete API collection for payment system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test123!\",\n  \"confirm_password\": \"Test123!\",\n  \"phone_number\": \"1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{DJANGO_URL}}/api/auth/register/",
+              "host": ["{{DJANGO_URL}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"Test123!\"\n}"
+            },
+            "url": {
+              "raw": "{{DJANGO_URL}}/api/auth/login/",
+              "host": ["{{DJANGO_URL}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Card Management",
+      "item": [
+        {
+          "name": "Add Card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4111111111111111\",\n  \"card_type\": \"CREDIT\",\n  \"expiry_month\": \"12\",\n  \"expiry_year\": \"2026\",\n  \"card_holder_name\": \"TEST USER\"\n}"
+            },
+            "url": {
+              "raw": "{{DJANGO_URL}}/api/cards/add/",
+              "host": ["{{DJANGO_URL}}"],
+              "path": ["api", "cards", "add"]
+            }
+          }
+        },
+        {
+          "name": "List Cards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ACCESS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DJANGO_URL}}/api/cards/",
+              "host": ["{{DJANGO_URL}}"],
+              "path": ["api", "cards"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Process Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ACCESS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_id\": 1,\n  \"amount\": 100.00,\n  \"currency\": \"USD\"\n}"
+            },
+            "url": {
+              "raw": "{{FASTAPI_URL}}/api/v1/process-payment",
+              "host": ["{{FASTAPI_URL}}"],
+              "path": ["api", "v1", "process-payment"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "DJANGO_URL",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "FASTAPI_URL",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "value": ""
+    }
+  ]
+}q

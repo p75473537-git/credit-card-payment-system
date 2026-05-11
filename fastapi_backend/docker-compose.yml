@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: payment_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: payment_system
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database_dump.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - payment_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  django:
+    build:
+      context: .
+      dockerfile: Dockerfile.django
+    container_name: payment_django
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: production-secret-key-change-this-123456789
+      DEBUG: 'False'
+      DB_NAME: payment_system
+      DB_USER: payment_user
+      DB_PASSWORD: payment_password
+      DB_HOST: mysql
+      DB_PORT: 3306
+      FASTAPI_URL: http://fastapi:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./backend-django:/app
+    networks:
+      - payment_network
+    command: >
+      sh -c "
+      python -c \"import django; django.setup()\" &&
+      python -c \"
+      from django.contrib.auth import get_user_model;
+      User = get_user_model();
+      if not User.objects.filter(email='admin@example.com').exists():
+          User.objects.create_superuser('admin@example.com', 'Admin User', 'Admin@123456')
+      \" &&
+      python -c \"
+      from django.core.management import execute_from_command_line;
+      execute_from_command_line(['manage.py', 'makemigrations'])
+      \" &&
+      python -c \"
+      from django.core.management import execute_from_command_line;
+      execute_from_command_line(['manage.py', 'migrate'])
+      \" &&
+      python -c \"
+      from django.core.management import execute_from_command_line;
+      execute_from_command_line(['manage.py', 'runserver', '0.0.0.0:8000'])
+      \"
+      "
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile.fastapi
+    container_name: payment_fastapi
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./backend-fastapi:/app
+    networks:
+      - payment_network
+    command: uvicorn complete_fastapi:app --host 0.0.0.0 --port 8001 --reload
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: payment_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - django
+      - fastapi
+    networks:
+      - payment_network
+
+networks:
+  payment_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
